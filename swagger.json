@@ -1,0 +1,178 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Fredagsbarens event-API",
+    "description": "API til events og tilmeldinger i fredagsbaren. Et event har et begrænset antal pladser.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "http://127.0.0.1:5001", "description": "Lokalt og via Docker" }
+  ],
+  "paths": {
+    "/events": {
+      "get": {
+        "summary": "Hent alle events",
+        "responses": {
+          "200": {
+            "description": "Liste af events",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Event" } }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Opret et event",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/NewEvent" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Det nye event",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Event" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/events/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/EventId" }],
+      "get": {
+        "summary": "Hent ét event",
+        "responses": {
+          "200": {
+            "description": "Eventet",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Event" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "summary": "Slet et event",
+        "responses": {
+          "204": { "description": "Eventet er slettet" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/events/{id}/signups": {
+      "parameters": [{ "$ref": "#/components/parameters/EventId" }],
+      "post": {
+        "summary": "Tilmeld en person",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Signup" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Det opdaterede event",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Event" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/events/{id}/signups/{name}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/EventId" },
+        {
+          "name": "name",
+          "in": "path",
+          "required": true,
+          "description": "Navnet på den tilmeldte",
+          "schema": { "type": "string" }
+        }
+      ],
+      "delete": {
+        "summary": "Afmeld en person",
+        "responses": {
+          "204": { "description": "Personen er afmeldt" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "EventId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Eventets id",
+        "schema": { "type": "integer" }
+      }
+    },
+    "schemas": {
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "title": { "type": "string", "example": "Quizaften" },
+          "date": { "type": "string", "format": "date", "example": "2026-11-13" },
+          "capacity": { "type": "integer", "minimum": 1, "example": 3 },
+          "participants": { "type": "array", "items": { "type": "string" }, "example": ["Anna", "Bo"] }
+        }
+      },
+      "NewEvent": {
+        "type": "object",
+        "required": ["title", "date", "capacity"],
+        "properties": {
+          "title": { "type": "string", "example": "Quizaften" },
+          "date": { "type": "string", "format": "date", "example": "2026-11-13" },
+          "capacity": { "type": "integer", "minimum": 1, "example": 3 }
+        }
+      },
+      "Signup": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "example": "Anna" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Felter mangler, capacity er ikke et positivt heltal, eller name mangler",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": "title, date og capacity er påkrævet" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Eventet eller tilmeldingen findes ikke",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": "Intet event med id 99" }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Eventet er fuldt, eller personen er allerede tilmeldt",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": "Eventet er fuldt" }
+          }
+        }
+      }
+    }
+  }
+}
