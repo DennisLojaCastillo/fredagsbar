@@ -5,7 +5,7 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 # --locked: installér præcis det, der står i uv.lock
-# --no-install-project: installér kun dependencies, ikke vores egen kode (den er ikke kopieret endnu)
+# --no-install-project: installér kun dependencies, ikke projektets egen kode (den er ikke kopieret endnu)
 RUN uv sync --locked --no-install-project
 COPY . .
 

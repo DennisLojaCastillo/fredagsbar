@@ -37,7 +37,7 @@ if "name" not in st.session_state:
 st.session_state.name = st.sidebar.text_input("Dit navn", st.session_state.name)
 name = st.session_state.name.strip()
 
-# 4. Opret event. Formularen ligger før vi henter events, så et nyt event kommer med i oversigten.
+# 4. Opret event. Formularen ligger før events hentes, så et nyt event kommer med i oversigten.
 st.sidebar.subheader("Opret event")
 with st.sidebar.form("create_event", clear_on_submit=True):
     title = st.text_input("Titel")
